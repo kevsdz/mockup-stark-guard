@@ -1,0 +1,788 @@
+<meta charset="utf-8">
+<title>Starkguard — Store Your Future</title>
+<style>
+  :root{
+    --blue:#1878BE; --blue-deep:#0E5A94; --blue-soft:#E3F0FA;
+    --ink:#0C0E11; --steel:#3A4149; --steel-soft:#69737D;
+    --ground:#F5F7F9; --card:#FFFFFF; --line:#DDE3E8;
+    --hero-ink:#07090B;
+    --ok:#1F8A4C; --danger:#C0392B;
+    --disp:'Bahnschrift','DIN Alternate','Franklin Gothic Medium','Arial Narrow',sans-serif;
+    --body:'Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --blue:#3E9BDC; --blue-deep:#1878BE; --blue-soft:#122536;
+      --ink:#E8EDF2; --steel:#B8C2CC; --steel-soft:#8B96A1;
+      --ground:#0D1013; --card:#15191E; --line:#262C33;
+    }
+  }
+  :root[data-theme="dark"]{
+    --blue:#3E9BDC; --blue-deep:#1878BE; --blue-soft:#122536;
+    --ink:#E8EDF2; --steel:#B8C2CC; --steel-soft:#8B96A1;
+    --ground:#0D1013; --card:#15191E; --line:#262C33;
+  }
+  :root[data-theme="light"]{
+    --blue:#1878BE; --blue-deep:#0E5A94; --blue-soft:#E3F0FA;
+    --ink:#0C0E11; --steel:#3A4149; --steel-soft:#69737D;
+    --ground:#F5F7F9; --card:#FFFFFF; --line:#DDE3E8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+  img{max-width:100%}
+  button{font-family:inherit;cursor:pointer}
+  h1,h2,h3,h4{font-family:var(--disp);line-height:1.12;text-wrap:balance;margin:0}
+
+  /* ============ TOP BAR + NAV ============ */
+  .topbar{background:var(--hero-ink);color:#9FB0BE;font-size:.78rem;letter-spacing:.06em;padding:.45rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+  .topbar b{color:#fff;font-weight:600}
+  .topbar span{white-space:nowrap}
+  .topbar-right{display:flex;align-items:center;gap:1.1rem}
+  .social{display:flex;align-items:center;gap:.8rem}
+  .social a{color:inherit;display:flex;transition:color .2s}
+  .social a:hover{color:var(--blue)}
+  .social svg{width:17px;height:17px;fill:currentColor}
+  footer .social{margin-top:1rem}
+  footer .social a{color:#8B99A5}
+  footer .social a:hover{color:#3E9BDC}
+  footer .social svg{width:20px;height:20px}
+  header.nav{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1.5rem;padding:.7rem 1.5rem}
+  .logo{display:flex;align-items:center;gap:.6rem;cursor:pointer;background:none;border:0;padding:0}
+  .logo-mark{font-family:var(--disp);font-weight:700;font-size:1.55rem;letter-spacing:-.02em;color:var(--ink)}
+  .logo-mark em{font-style:normal;color:var(--blue)}
+  .logo-brackets{color:var(--blue);font-weight:700}
+  .logo-tag{font-size:.6rem;letter-spacing:.28em;color:var(--steel-soft);text-transform:uppercase;display:block;margin-top:-2px}
+  nav.tabs{display:flex;gap:.25rem;margin-left:auto;flex-wrap:wrap}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;padding:.55rem .8rem;font-family:var(--disp);font-size:.95rem;letter-spacing:.05em;text-transform:uppercase;color:var(--steel);transition:color .2s,border-color .2s}
+  .tab:hover{color:var(--blue)}
+  .tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--blue)}
+  .theme-btn{background:var(--card);border:1.5px solid var(--line);border-radius:2px;color:var(--steel);width:42px;height:42px;display:flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+  .theme-btn:hover{color:var(--blue);border-color:var(--blue)}
+  .theme-btn .sun,.theme-btn .moon{display:none}
+  :root[data-theme="dark"] .theme-btn .sun{display:block}
+  :root[data-theme="light"] .theme-btn .moon{display:block}
+  .cart-btn{position:relative;background:var(--ink);color:var(--ground);border:0;border-radius:2px;padding:.55rem .9rem;display:flex;align-items:center;gap:.5rem;font-family:var(--disp);letter-spacing:.04em;transition:background .2s}
+  .cart-btn:hover{background:var(--blue-deep);color:#fff}
+  .cart-badge{position:absolute;top:-8px;right:-8px;background:var(--blue);color:#fff;font-size:.7rem;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .cart-badge[hidden]{display:none}
+  .icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ============ LAYOUT ============ */
+  .view{display:none}
+  .view.active{display:block}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+  section{padding:4rem 0}
+  .eyebrow{font-family:var(--disp);font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem}
+  .eyebrow::before{content:"";width:26px;height:3px;background:var(--blue)}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--disp);letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;padding:.8rem 1.5rem;border-radius:2px;border:0;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+  .btn-blue{background:var(--blue);color:#fff}
+  .btn-blue:hover{background:var(--blue-deep)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+  .btn:focus-visible,.tab:focus-visible,.cart-btn:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+  /* ============ HERO ============ */
+  .hero{background:var(--hero-ink);color:#EDF2F6;padding:5.5rem 0 5rem;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.2px);background-size:26px 26px;pointer-events:none}
+  .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center}
+  .hero h1{font-size:clamp(2.4rem,5.4vw,4.2rem);font-weight:700;text-transform:uppercase;letter-spacing:-.01em}
+  .hero h1 .blue{color:var(--blue);color:#3E9BDC}
+  .hero p.lead{color:#A9B7C3;max-width:34rem;font-size:1.08rem}
+  .hero-kicker{font-family:var(--disp);letter-spacing:.32em;font-size:.8rem;color:#3E9BDC;text-transform:uppercase;margin-bottom:1.2rem;display:block}
+  .hero-cta{display:flex;gap:.9rem;margin-top:2rem;flex-wrap:wrap}
+  .hero .btn-ghost{color:#EDF2F6;border-color:#39434C}
+  .hero .btn-ghost:hover{border-color:#3E9BDC;color:#3E9BDC}
+  .hero-stats{display:flex;gap:2.4rem;margin-top:2.8rem;flex-wrap:wrap}
+  .hstat b{font-family:var(--disp);font-size:1.7rem;color:#fff;display:block;font-variant-numeric:tabular-nums}
+  .hstat span{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#7C8B98}
+  .hero-art{filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
+
+  /* ============ CATEGORY TILES ============ */
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:2rem}
+  .cat-tile{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:1.4rem 1.2rem;text-align:left;transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:.8rem}
+  .cat-tile:hover{border-color:var(--blue)}
+  .cat-tile svg{width:44px;height:44px;stroke:var(--blue);fill:none;stroke-width:1.6}
+  .cat-tile h3{font-size:1.02rem;text-transform:uppercase;letter-spacing:.04em}
+  .cat-tile span{font-size:.82rem;color:var(--steel-soft)}
+
+  /* ============ PRODUCT CARDS ============ */
+  .prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.4rem;margin-top:2rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s}
+  .card:hover{border-color:var(--blue);box-shadow:0 10px 28px rgba(12,20,28,.10)}
+  .card-img{background:linear-gradient(160deg,var(--blue-soft),var(--ground));display:flex;align-items:center;justify-content:center;height:190px;position:relative}
+  .card-img svg{height:150px;width:auto}
+  .badge-line{position:absolute;top:10px;left:10px;background:var(--ink);color:var(--ground);font-family:var(--disp);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.28rem .55rem;border-radius:2px}
+  .card-body{padding:1.1rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+  .card-cat{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-family:var(--disp)}
+  .card h3{font-size:1.05rem}
+  .card .specs{font-size:.8rem;color:var(--steel-soft);margin:0}
+  .card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-top:.8rem}
+  .price{font-family:var(--disp);font-size:1.18rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .price small{display:block;font-size:.66rem;color:var(--steel-soft);font-weight:400;letter-spacing:.08em}
+  .add-btn{background:var(--blue);color:#fff;border:0;border-radius:2px;padding:.55rem .8rem;display:flex;align-items:center;gap:.4rem;font-family:var(--disp);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;transition:background .2s}
+  .add-btn:hover{background:var(--blue-deep)}
+  .add-btn.added{background:var(--ok)}
+  .swatches{display:flex;gap:.35rem}
+  .sw{width:15px;height:15px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+
+  /* ============ FILTERS ============ */
+  .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.6rem}
+  .chip{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:.45rem 1.1rem;font-size:.85rem;font-family:var(--disp);letter-spacing:.04em;color:var(--steel);transition:all .2s}
+  .chip:hover{border-color:var(--blue);color:var(--blue)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+
+  /* ============ INNOVATION BAND ============ */
+  .band{background:var(--hero-ink);color:#EDF2F6;position:relative;overflow:hidden}
+  .band::before{content:"INNOVATION";position:absolute;right:-1rem;bottom:-2.6rem;font-family:var(--disp);font-weight:700;font-size:9rem;color:rgba(62,155,220,.07);letter-spacing:-.02em;pointer-events:none;white-space:nowrap}
+  .band .wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;position:relative;z-index:1}
+  .band p{color:#A9B7C3}
+  .band ul{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:.7rem}
+  .band li{display:flex;gap:.7rem;align-items:baseline;color:#C7D2DB;font-size:.95rem}
+  .band li::before{content:"[";color:#3E9BDC;font-family:var(--disp);font-weight:700}
+
+  /* ============ TRUST / CTA ============ */
+  .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:2rem}
+  .trust-card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem}
+  .trust-card svg{width:34px;height:34px;stroke:var(--blue);fill:none;stroke-width:1.7}
+  .trust-card h3{font-size:1rem;text-transform:uppercase;letter-spacing:.04em}
+  .trust-card p{font-size:.86rem;color:var(--steel-soft);margin:0}
+  .cta-strip{background:var(--blue);color:#fff;border-radius:4px;padding:2.6rem;display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap}
+  .cta-strip h2{font-size:1.7rem;text-transform:uppercase}
+  .cta-strip .btn{background:#fff;color:var(--blue-deep)}
+  .cta-strip .btn:hover{background:var(--hero-ink);color:#fff}
+  .clients{display:flex;gap:2.6rem;flex-wrap:wrap;align-items:center;margin-top:1.8rem;opacity:.65}
+  .client{font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:.1em;color:var(--steel-soft);text-transform:uppercase}
+
+  /* ============ NOSOTROS / CONTACTO ============ */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+  .mvv{display:grid;gap:1rem;margin-top:2rem}
+  .mvv-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:3px;padding:1.4rem 1.6rem}
+  .mvv-card h3{font-size:1rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+  .mvv-card p{margin:0;font-size:.92rem;color:var(--steel)}
+  form.contact{display:grid;gap:1rem;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:2rem}
+  .field{display:grid;gap:.35rem}
+  .field label{font-family:var(--disp);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
+  .field input,.field select,.field textarea{background:var(--ground);border:1.5px solid var(--line);border-radius:2px;padding:.7rem .9rem;font-family:var(--body);font-size:.95rem;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+  .contact-info{display:grid;gap:1.2rem}
+  .ci{display:flex;gap:.9rem;align-items:flex-start}
+  .ci svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.8;flex:none;margin-top:3px}
+  .ci b{display:block;font-family:var(--disp);letter-spacing:.06em;text-transform:uppercase;font-size:.82rem}
+  .ci span{color:var(--steel-soft);font-size:.92rem}
+
+  /* ============ FOOTER ============ */
+  footer{background:var(--hero-ink);color:#8B99A5;padding:3.5rem 0 2rem;margin-top:4rem}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2.5rem}
+  footer h4{color:#fff;font-size:.85rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1rem}
+  footer a{color:#8B99A5;text-decoration:none;display:block;padding:.22rem 0;font-size:.9rem;transition:color .2s}
+  footer a:hover{color:#3E9BDC}
+  .foot-logo{font-family:var(--disp);font-weight:700;font-size:1.5rem;color:#fff}
+  .foot-logo em{font-style:normal;color:#3E9BDC}
+  .foot-bottom{border-top:1px solid #1D242B;margin-top:2.5rem;padding-top:1.4rem;display:flex;justify-content:space-between;gap:1rem;font-size:.78rem;flex-wrap:wrap}
+
+  /* ============ CART DRAWER ============ */
+  .overlay{position:fixed;inset:0;background:rgba(5,8,10,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--card);z-index:100;transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:-16px 0 48px rgba(0,0,0,.25)}
+  .drawer.open{transform:none}
+  .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.4rem;border-bottom:1px solid var(--line)}
+  .drawer-head h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.08em}
+  .drawer-close{background:none;border:0;color:var(--steel);padding:.4rem}
+  .drawer-close:hover{color:var(--danger)}
+  .drawer-items{flex:1;overflow-y:auto;padding:1rem 1.4rem;display:grid;gap:1rem;align-content:start}
+  .ci-row{display:grid;grid-template-columns:64px 1fr auto;gap:.9rem;align-items:center;border:1px solid var(--line);border-radius:3px;padding:.7rem}
+  .ci-thumb{background:var(--blue-soft);border-radius:2px;height:64px;display:flex;align-items:center;justify-content:center}
+  .ci-thumb svg{height:50px;width:auto}
+  .ci-row h4{font-size:.88rem;font-family:var(--body);font-weight:600;margin:0}
+  .ci-row .u-price{font-size:.8rem;color:var(--steel-soft);font-variant-numeric:tabular-nums}
+  .qty{display:flex;align-items:center;gap:.5rem;margin-top:.35rem}
+  .qty button{width:26px;height:26px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:2px;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center}
+  .qty button:hover{border-color:var(--blue);color:var(--blue)}
+  .qty b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+  .rm{background:none;border:0;color:var(--steel-soft);padding:.2rem;margin-left:auto;display:flex;align-items:center;transition:color .2s}
+  .rm svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .rm:hover{color:var(--danger)}
+  .line-total{font-family:var(--disp);font-weight:700;font-variant-numeric:tabular-nums}
+  .drawer-foot{border-top:1px solid var(--line);padding:1.2rem 1.4rem;display:grid;gap:.5rem}
+  .sumline{display:flex;justify-content:space-between;font-size:.92rem;color:var(--steel)}
+  .sumline.total{font-family:var(--disp);font-size:1.25rem;font-weight:700;color:var(--ink)}
+  .sumline b{font-variant-numeric:tabular-nums}
+  .drawer-foot .btn{justify-content:center}
+  .empty-cart{text-align:center;color:var(--steel-soft);padding:3rem 1rem}
+  .empty-cart svg{width:54px;height:54px;stroke:var(--line);fill:none;stroke-width:1.4;margin-bottom:1rem}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:var(--ground);padding:.8rem 1.4rem;border-radius:3px;font-family:var(--disp);letter-spacing:.04em;z-index:120;transition:transform .3s;font-size:.9rem}
+  .toast.show{transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .hero .wrap,.band .wrap,.two-col{grid-template-columns:1fr}
+    .hero-art{display:none}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .topbar span.hide-m{display:none}
+  }
+  @media (max-width:640px){
+    nav.tabs{order:3;width:100%;justify-content:space-between;margin-left:0}
+    header.nav{flex-wrap:wrap}
+    section{padding:2.8rem 0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+
+<!-- ================= SVG DEFS: product illustrations ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Caja fuerte -->
+    <g id="p-safe">
+      <rect x="10" y="6" width="80" height="118" rx="3" fill="#16191D"/>
+      <rect x="18" y="14" width="64" height="102" rx="2" fill="#22262B"/>
+      <circle cx="62" cy="62" r="11" fill="#0C0E11" stroke="#3E9BDC" stroke-width="2.5"/>
+      <circle cx="62" cy="62" r="4.5" fill="#3E9BDC"/>
+      <rect x="26" y="46" width="7" height="32" rx="3" fill="#586470"/>
+      <rect x="84" y="24" width="4" height="14" rx="1.5" fill="#3A4149"/>
+      <rect x="84" y="88" width="4" height="14" rx="1.5" fill="#3A4149"/>
+      <rect x="14" y="124" width="14" height="6" fill="#0C0E11"/><rect x="72" y="124" width="14" height="6" fill="#0C0E11"/>
+    </g>
+    <!-- Gabinete con cajones -->
+    <g id="p-cab">
+      <rect x="8" y="4" width="92" height="112" rx="3" fill="#16191D"/>
+      <rect x="15" y="12" width="78" height="14" rx="2" fill="#C8102E"/>
+      <rect x="15" y="30" width="78" height="14" rx="2" fill="#C8102E"/>
+      <rect x="15" y="48" width="78" height="14" rx="2" fill="#C8102E"/>
+      <rect x="15" y="66" width="78" height="20" rx="2" fill="#C8102E"/>
+      <rect x="15" y="90" width="78" height="20" rx="2" fill="#C8102E"/>
+      <rect x="24" y="14" width="60" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="24" y="32" width="60" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="24" y="50" width="60" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="24" y="70" width="60" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="24" y="94" width="60" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="12" y="116" width="16" height="10" fill="#0C0E11"/><rect x="80" y="116" width="16" height="10" fill="#0C0E11"/>
+      <circle cx="20" cy="129" r="4" fill="#8B96A1"/><circle cx="88" cy="129" r="4" fill="#8B96A1"/>
+    </g>
+    <!-- Gabinete alto azul -->
+    <g id="p-tall">
+      <rect x="14" y="2" width="76" height="122" rx="3" fill="#16191D"/>
+      <rect x="20" y="8" width="30" height="110" rx="2" fill="#1878BE"/>
+      <rect x="54" y="8" width="30" height="110" rx="2" fill="#1878BE"/>
+      <rect x="31" y="26" width="8" height="72" rx="4" fill="#0C0E11"/>
+      <rect x="33.5" y="30" width="3" height="64" rx="1.5" fill="#E8EDF2"/>
+      <rect x="65" y="26" width="8" height="72" rx="4" fill="#0C0E11"/>
+      <rect x="67.5" y="30" width="3" height="64" rx="1.5" fill="#E8EDF2"/>
+      <rect x="18" y="124" width="14" height="6" fill="#0C0E11"/><rect x="72" y="124" width="14" height="6" fill="#0C0E11"/>
+    </g>
+    <!-- Locker -->
+    <g id="p-locker">
+      <rect x="12" y="4" width="80" height="122" rx="3" fill="#16191D"/>
+      <rect x="18" y="10" width="32" height="52" rx="2" fill="#5B6670"/>
+      <rect x="54" y="10" width="32" height="52" rx="2" fill="#5B6670"/>
+      <rect x="18" y="68" width="32" height="52" rx="2" fill="#5B6670"/>
+      <rect x="54" y="68" width="32" height="52" rx="2" fill="#5B6670"/>
+      <rect x="22" y="16" width="24" height="4" rx="2" fill="#22262B"/><rect x="58" y="16" width="24" height="4" rx="2" fill="#22262B"/>
+      <rect x="22" y="74" width="24" height="4" rx="2" fill="#22262B"/><rect x="58" y="74" width="24" height="4" rx="2" fill="#22262B"/>
+      <circle cx="45" cy="40" r="2.6" fill="#3E9BDC"/><circle cx="81" cy="40" r="2.6" fill="#3E9BDC"/>
+      <circle cx="45" cy="98" r="2.6" fill="#3E9BDC"/><circle cx="81" cy="98" r="2.6" fill="#3E9BDC"/>
+    </g>
+    <!-- Rack -->
+    <g id="p-rack">
+      <rect x="8" y="4" width="7" height="122" fill="#1878BE"/><rect x="97" y="4" width="7" height="122" fill="#1878BE"/>
+      <rect x="8" y="30" width="96" height="7" fill="#F26522"/>
+      <rect x="8" y="66" width="96" height="7" fill="#F26522"/>
+      <rect x="8" y="102" width="96" height="7" fill="#F26522"/>
+      <rect x="20" y="12" width="24" height="18" rx="1" fill="#8B6E4E"/><rect x="50" y="12" width="24" height="18" rx="1" fill="#A0805C"/>
+      <rect x="24" y="46" width="28" height="20" rx="1" fill="#A0805C"/><rect x="60" y="50" width="24" height="16" rx="1" fill="#8B6E4E"/>
+      <rect x="20" y="84" width="30" height="18" rx="1" fill="#8B6E4E"/>
+    </g>
+    <!-- Panel de pared -->
+    <g id="p-panel">
+      <rect x="4" y="24" width="104" height="82" rx="3" fill="#16191D"/>
+      <g fill="#3A4149">
+        <circle cx="18" cy="38" r="2.5"/><circle cx="32" cy="38" r="2.5"/><circle cx="46" cy="38" r="2.5"/><circle cx="60" cy="38" r="2.5"/><circle cx="74" cy="38" r="2.5"/><circle cx="88" cy="38" r="2.5"/>
+        <circle cx="18" cy="52" r="2.5"/><circle cx="32" cy="52" r="2.5"/><circle cx="46" cy="52" r="2.5"/><circle cx="60" cy="52" r="2.5"/><circle cx="74" cy="52" r="2.5"/><circle cx="88" cy="52" r="2.5"/>
+        <circle cx="18" cy="66" r="2.5"/><circle cx="32" cy="66" r="2.5"/><circle cx="46" cy="66" r="2.5"/><circle cx="60" cy="66" r="2.5"/><circle cx="74" cy="66" r="2.5"/><circle cx="88" cy="66" r="2.5"/>
+        <circle cx="18" cy="80" r="2.5"/><circle cx="32" cy="80" r="2.5"/><circle cx="46" cy="80" r="2.5"/><circle cx="60" cy="80" r="2.5"/><circle cx="74" cy="80" r="2.5"/><circle cx="88" cy="80" r="2.5"/>
+        <circle cx="18" cy="94" r="2.5"/><circle cx="32" cy="94" r="2.5"/><circle cx="46" cy="94" r="2.5"/><circle cx="60" cy="94" r="2.5"/><circle cx="74" cy="94" r="2.5"/><circle cx="88" cy="94" r="2.5"/>
+      </g>
+      <path d="M40 60 l10 -8 M52 66 l8 -6" stroke="#3E9BDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Redes sociales -->
+    <g id="s-fb"><path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></g>
+    <g id="s-ig"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></g>
+    <g id="s-li"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></g>
+    <g id="s-tt"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></g>
+    <!-- Mesa de trabajo -->
+    <g id="p-bench">
+      <rect x="4" y="40" width="106" height="10" rx="2" fill="#C9CFD6"/>
+      <rect x="10" y="50" width="8" height="70" fill="#16191D"/><rect x="96" y="50" width="8" height="70" fill="#16191D"/>
+      <rect x="22" y="56" width="42" height="40" rx="2" fill="#1878BE"/>
+      <rect x="28" y="62" width="30" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="28" y="76" width="30" height="4" rx="2" fill="#D8DDE2"/>
+      <rect x="10" y="120" width="94" height="6" fill="#16191D"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ================= TOP BAR ================= -->
+<div class="topbar">
+  <span><b>Starkguard</b> · Fabricante de soluciones de almacenamiento y seguridad</span>
+  <div class="topbar-right">
+    <span class="hide-m">Tel. (55) 0000 0000 · www.starkguard.com</span>
+    <nav class="social" aria-label="Redes sociales">
+      <a href="https://www.facebook.com/Starkguard" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><use href="#s-fb"/></svg></a>
+      <a href="https://www.instagram.com/starkguard_mx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><use href="#s-ig"/></svg></a>
+      <a href="https://www.linkedin.com/company/starkguardmx" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><use href="#s-li"/></svg></a>
+      <a href="https://www.tiktok.com/@starkguard" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><use href="#s-tt"/></svg></a>
+    </nav>
+  </div>
+</div>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <button class="logo" data-nav="inicio" aria-label="Ir al inicio">
+    <span>
+      <span class="logo-mark"><span class="logo-brackets">[</span>stark<em>guard</em><span class="logo-brackets">]</span></span>
+      <span class="logo-tag">Store your future</span>
+    </span>
+  </button>
+  <nav class="tabs" aria-label="Navegación principal">
+    <button class="tab" data-nav="inicio" aria-current="page">Inicio</button>
+    <button class="tab" data-nav="productos">Productos</button>
+    <button class="tab" data-nav="nosotros">Nosotros</button>
+    <button class="tab" data-nav="contacto">Contacto</button>
+  </nav>
+  <button class="theme-btn" id="themeToggle" aria-label="Cambiar tema claro/oscuro">
+    <svg class="icon sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="icon moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
+  <button class="cart-btn" id="openCart" aria-label="Abrir carrito de compras">
+    <svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.3h7.7a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+    <span id="cartTotalNav">$0</span>
+    <span class="cart-badge" id="cartBadge" hidden>0</span>
+  </button>
+</header>
+
+<!-- ================= VIEW: INICIO ================= -->
+<main>
+<div class="view active" id="view-inicio">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="hero-kicker">[ Fabricación 100% mexicana ]</span>
+        <h1>Almacenamiento industrial que <span class="blue">protege lo que importa</span></h1>
+        <p class="lead">Gabinetes, racks, lockers, muebles de taller y cajas de seguridad fabricados en acero de alta resistencia. Del taller doméstico al resguardo táctico.</p>
+        <div class="hero-cta">
+          <button class="btn btn-blue" data-nav="productos">Ver catálogo
+            <svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button class="btn btn-ghost" data-nav="contacto">Solicitar cotización</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b>+15</b><span>Años fabricando</span></div>
+          <div class="hstat"><b>Cal. 18</b><span>Acero estructural</span></div>
+          <div class="hstat"><b>Nivel IV</b><span>Blindaje balístico</span></div>
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 112 132" role="img" aria-label="Caja fuerte Starkguard"><use href="#p-safe"/></svg>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Líneas de producto</p>
+      <h2 style="font-size:2rem;text-transform:uppercase">Todo tu espacio, en orden</h2>
+      <div class="cat-grid">
+        <button class="cat-tile" data-nav="productos" data-cat="Gabinetes">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 9h16M4 15h16M12 6v0M12 12v0M12 18v0"/></svg>
+          <h3>Gabinetes</h3><span>Línea Innovation · base y altos</span>
+        </button>
+        <button class="cat-tile" data-nav="productos" data-cat="Racks">
+          <svg viewBox="0 0 24 24"><path d="M4 3v18M20 3v18M4 8h16M4 14h16M4 20h16"/></svg>
+          <h3>Racks</h3><span>Carga ligera a pesada</span>
+        </button>
+        <button class="cat-tile" data-nav="productos" data-cat="Lockers">
+          <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 3v18M8 7h1M15 7h1"/></svg>
+          <h3>Lockers</h3><span>Casilleros metálicos modulares</span>
+        </button>
+        <button class="cat-tile" data-nav="productos" data-cat="Muebles de Taller">
+          <svg viewBox="0 0 24 24"><path d="M3 9h18M5 9v11M19 9v11M8 9V5h8v4M9 14h6"/></svg>
+          <h3>Muebles de Taller</h3><span>Mesas, paneles y accesorios</span>
+        </button>
+        <button class="cat-tile" data-nav="productos" data-cat="Cajas de Seguridad">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><circle cx="13" cy="12" r="3.4"/><path d="M13 10.2v1.8l1.2 1.2M7 8v3M7 13v3"/></svg>
+          <h3>Cajas de Seguridad</h3><span>Blindaje Nivel IV · núcleo cerámico</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" style="color:#3E9BDC">Línea Innovation</p>
+        <h2 style="font-size:2.1rem;text-transform:uppercase">Tu garaje, nivel profesional</h2>
+        <p>Sistema modular de gabinetes, cajoneras y paneles de pared que crece contigo. Pintura electrostática, jaladeras de aluminio y niveladores de alta estabilidad.</p>
+        <ul>
+          <li>Hasta 45 kg de carga por cajón · 225 kg por gabinete</li>
+          <li>Paneles de pared en acero calibre 18</li>
+          <li>Colores rojo, azul y gris sobre negro</li>
+          <li>Configuraciones de 2 a 12 módulos</li>
+        </ul>
+        <div class="hero-cta">
+          <button class="btn btn-blue" data-nav="productos" data-cat="Gabinetes">Explorar la línea</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 112 132" style="max-height:320px;filter:drop-shadow(0 20px 34px rgba(0,0,0,.45))" role="img" aria-label="Gabinete Línea Innovation"><use href="#p-tall"/></svg>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Destacados</p>
+      <h2 style="font-size:2rem;text-transform:uppercase">Los más pedidos</h2>
+      <div class="prod-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Por qué Starkguard</p>
+      <div class="trust">
+        <div class="trust-card">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3>Blindaje certificado</h3><p>Cajas fuertes con blindaje Nivel IV y núcleo cerámico para resguardo táctico y financiero.</p>
+        </div>
+        <div class="trust-card">
+          <svg viewBox="0 0 24 24"><path d="M14 7l-9 9 3 3 9-9M13 8l3-3 3 3-3 3M5 16l3 3"/></svg>
+          <h3>Fabricación propia</h3><p>Diseñamos y fabricamos en México con acero de alta resistencia y acabado electrostático.</p>
+        </div>
+        <div class="trust-card">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7M5.5 20a1.8 1.8 0 1 0 0-.01M18.5 20a1.8 1.8 0 1 0 0-.01"/></svg>
+          <h3>Envíos nacionales</h3><p>Entrega e instalación en toda la República, con proyectos llave en mano para empresas.</p>
+        </div>
+        <div class="trust-card">
+          <svg viewBox="0 0 24 24"><path d="M8 12l3 3 5-6M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z"/></svg>
+          <h3>Garantía real</h3><p>Refacciones, servicio y soporte directo de fábrica durante toda la vida útil del producto.</p>
+        </div>
+      </div>
+      <div class="clients">
+        <span class="client">Grupo Atlas</span><span class="client">Ferremax</span><span class="client">BancoNorte</span><span class="client">Talleres MX</span><span class="client">LogiPark</span><span class="client">SecurCorp</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-strip">
+        <div>
+          <h2>¿Proyecto a la medida?</h2>
+          <p style="margin:.4rem 0 0;opacity:.9">Cotizamos volúmenes, medidas especiales y equipamiento completo de naves y oficinas.</p>
+        </div>
+        <button class="btn" data-nav="contacto">Hablar con un asesor</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= VIEW: PRODUCTOS ================= -->
+<div class="view" id="view-productos">
+  <section style="padding-top:2.6rem">
+    <div class="wrap">
+      <p class="eyebrow">Catálogo</p>
+      <h1 style="font-size:2.3rem;text-transform:uppercase">Productos</h1>
+      <p style="color:var(--steel-soft);max-width:38rem">Precios de lista con IVA. Agrega al carrito para generar tu pedido o solicitar cotización por volumen.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
+      <div class="prod-grid" id="prodGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= VIEW: NOSOTROS ================= -->
+<div class="view" id="view-nosotros">
+  <div class="hero" style="padding:3.6rem 0">
+    <div class="wrap" style="grid-template-columns:1fr">
+      <div>
+        <span class="hero-kicker">[ Nosotros ]</span>
+        <h1 style="font-size:clamp(2rem,4.5vw,3.2rem)">Acero, precisión y <span class="blue">15 años de oficio</span></h1>
+        <p class="lead">Starkguard nace en el corazón industrial de México para fabricar el equipamiento que guarda las herramientas, los archivos y los valores de miles de negocios.</p>
+      </div>
+    </div>
+  </div>
+  <section>
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">Quiénes somos</p>
+        <h2 style="font-size:1.8rem;text-transform:uppercase">Fabricamos el orden</h2>
+        <p style="color:var(--steel)">Somos un fabricante mexicano especializado en soluciones metálicas de almacenamiento y resguardo: gabinetes, racks, lockers, muebles de taller y cajas de seguridad con blindaje certificado. Operamos planta propia con corte láser, doblez CNC y pintura electrostática.</p>
+        <p style="color:var(--steel)">Atendemos desde el entusiasta que equipa su garaje hasta instituciones financieras y áreas gubernamentales que requieren resguardo táctico.</p>
+      </div>
+      <div class="mvv">
+        <div class="mvv-card"><h3>Misión</h3><p>Proteger y ordenar el patrimonio de nuestros clientes con productos de acero duraderos, funcionales y accesibles.</p></div>
+        <div class="mvv-card"><h3>Visión</h3><p>Ser la marca de referencia en almacenamiento industrial y seguridad física en Latinoamérica.</p></div>
+        <div class="mvv-card"><h3>Política de calidad</h3><p>Mejora continua en procesos de manufactura, materiales certificados y trazabilidad en cada lote de producción.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= VIEW: CONTACTO ================= -->
+<div class="view" id="view-contacto">
+  <section style="padding-top:2.6rem">
+    <div class="wrap two-col">
+      <div>
+        <p class="eyebrow">Contacto</p>
+        <h1 style="font-size:2.2rem;text-transform:uppercase">Cotiza tu proyecto</h1>
+        <p style="color:var(--steel-soft)">Respondemos el mismo día hábil. También puedes escribirnos por WhatsApp.</p>
+        <div class="contact-info" style="margin-top:2rem">
+          <div class="ci"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h2l2 5-2.2 1.6a13 13 0 0 0 5.6 5.6L15 13l5 2v2a2 2 0 0 1-2 2C9.8 19 5 14.2 4 5z"/></svg><div><b>Teléfono</b><span>(55) 0000 0000 · Lun–Vie 9:00–18:00</span></div></div>
+          <div class="ci"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><div><b>Correo</b><span>ventas@starkguard.mx</span></div></div>
+          <div class="ci"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><div><b>Planta</b><span>Av. San Rafael No. 40, Lerma, Estado de México</span></div></div>
+          <div class="ci"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 12a2 2 0 0 1-2 1.8h-5A2 2 0 0 1 7.5 19L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg><div><b>Tienda en línea</b><span><a href="https://n9.cl/er739" target="_blank" rel="noopener" style="color:var(--blue)">MercadoLibre — Starkguard ↗</a></span></div></div>
+          <div class="ci" style="align-items:center"><svg viewBox="0 0 24 24"><path d="M17 2H7a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h10a5 5 0 0 0 5-5V7a5 5 0 0 0-5-5z"/><circle cx="12" cy="12" r="3.5"/></svg>
+            <div><b>Síguenos</b>
+              <nav class="social" aria-label="Redes sociales" style="margin-top:.35rem;color:var(--steel)">
+                <a href="https://www.facebook.com/Starkguard" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#s-fb"/></svg></a>
+                <a href="https://www.instagram.com/starkguard_mx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#s-ig"/></svg></a>
+                <a href="https://www.linkedin.com/company/starkguardmx" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#s-li"/></svg></a>
+                <a href="https://www.tiktok.com/@starkguard" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#s-tt"/></svg></a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+      <form class="contact" onsubmit="event.preventDefault(); showToast('Mensaje enviado — es un mockup ;)')">
+        <div class="field"><label for="f-name">Nombre</label><input id="f-name" type="text" placeholder="Tu nombre" required></div>
+        <div class="field"><label for="f-mail">Correo</label><input id="f-mail" type="email" placeholder="tu@empresa.mx" required></div>
+        <div class="field"><label for="f-int">Interés</label>
+          <select id="f-int"><option>Gabinetes / Línea Innovation</option><option>Racks industriales</option><option>Lockers</option><option>Cajas de seguridad</option><option>Proyecto a la medida</option></select>
+        </div>
+        <div class="field"><label for="f-msg">Mensaje</label><textarea id="f-msg" rows="4" placeholder="Cuéntanos qué necesitas…"></textarea></div>
+        <button class="btn btn-blue" type="submit" style="justify-content:center">Enviar mensaje</button>
+      </form>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-logo">[stark<em>guard</em>]</div>
+        <p style="font-size:.85rem;max-width:22rem">Fabricante mexicano de soluciones de almacenamiento industrial y seguridad física. Store your future.</p>
+        <nav class="social" aria-label="Redes sociales">
+          <a href="https://www.facebook.com/Starkguard" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><use href="#s-fb"/></svg></a>
+          <a href="https://www.instagram.com/starkguard_mx" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><use href="#s-ig"/></svg></a>
+          <a href="https://www.linkedin.com/company/starkguardmx" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><use href="#s-li"/></svg></a>
+          <a href="https://www.tiktok.com/@starkguard" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><use href="#s-tt"/></svg></a>
+        </nav>
+      </div>
+      <div>
+        <h4>Productos</h4>
+        <a href="#" data-nav="productos" data-cat="Gabinetes">Gabinetes</a>
+        <a href="#" data-nav="productos" data-cat="Racks">Racks</a>
+        <a href="#" data-nav="productos" data-cat="Lockers">Lockers</a>
+        <a href="#" data-nav="productos" data-cat="Cajas de Seguridad">Cajas de seguridad</a>
+        <a href="https://n9.cl/er739" target="_blank" rel="noopener">Tienda en MercadoLibre ↗</a>
+      </div>
+      <div>
+        <h4>Empresa</h4>
+        <a href="#" data-nav="nosotros">Nosotros</a>
+        <a href="#" data-nav="contacto">Contacto</a>
+        <a href="#" data-nav="contacto">Cotizaciones</a>
+        <a href="#" data-nav="contacto">Proveedores</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="#">Aviso de privacidad</a>
+        <a href="#">Política de calidad</a>
+        <a href="#">Términos de venta</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Starkguard. Todos los derechos reservados.</span>
+      <span>Mockup de propuesta — contenido de muestra</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito de compras" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Tu carrito</h2>
+    <button class="drawer-close" id="closeCart" aria-label="Cerrar carrito">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot" id="drawerFoot">
+    <div class="sumline"><span>Subtotal</span><b id="sumSub">$0</b></div>
+    <div class="sumline"><span>Envío estimado</span><b id="sumShip">$0</b></div>
+    <div class="sumline total"><span>Total</span><b id="sumTotal">$0</b></div>
+    <button class="btn btn-blue" onclick="showToast('Checkout — aquí iría la pasarela de pago')">Proceder al pago</button>
+    <button class="btn btn-ghost" onclick="showToast('Cotización enviada a ventas (demo)')">Solicitar cotización por volumen</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ DATA ============ */
+const PRODUCTS = [
+  {id:'sg-cf4', name:'Caja Fuerte Nivel IV · Núcleo Cerámico', cat:'Cajas de Seguridad', line:'Blindaje', price:58900, art:'p-safe',
+   specs:'127 × 67 × 68.5 cm · cierre mecánico o electrónico', colors:['#7d8790','#111417'], featured:true},
+  {id:'sg-gb6', name:'Gabinete Base con Cajones · 6 cajones', cat:'Gabinetes', line:'Innovation', price:12490, art:'p-cab',
+   specs:'85 × 61 × 45 cm · 45 kg/cajón · 225 kg total', colors:['#C8102E','#1878BE','#5b6670'], featured:true},
+  {id:'sg-ga2', name:'Gabinete Alto 2 Puertas', cat:'Gabinetes', line:'Innovation', price:15900, art:'p-tall',
+   specs:'190 × 61 × 45 cm · entrepaños ajustables', colors:['#1878BE','#C8102E','#5b6670'], featured:true},
+  {id:'sg-pp183', name:'Panel de Pared 183 cm', cat:'Muebles de Taller', line:'Innovation', price:2890, art:'p-panel',
+   specs:'183 × 54 cm · acero calibre 18 · compatible con ganchos', colors:['#111417']},
+  {id:'sg-pp122', name:'Panel de Pared 122 cm', cat:'Muebles de Taller', line:'Innovation', price:2190, art:'p-panel',
+   specs:'122 × 54 cm · acero calibre 18', colors:['#111417']},
+  {id:'sg-lk4', name:'Locker Metálico 4 Puertas', cat:'Lockers', line:'Estándar', price:7990, art:'p-locker',
+   specs:'180 × 76 × 45 cm · portacandado y ventila', colors:['#5b6670','#1878BE'], featured:true},
+  {id:'sg-rk3', name:'Rack Industrial Carga Media', cat:'Racks', line:'Estándar', price:9490, art:'p-rack',
+   specs:'3 niveles · 350 kg/nivel · 200 × 120 × 60 cm', colors:['#1878BE','#F26522']},
+  {id:'sg-mt1', name:'Mesa de Trabajo con Cajonera', cat:'Muebles de Taller', line:'Innovation', price:11200, art:'p-bench',
+   specs:'Cubierta acero inox · 90 × 120 × 60 cm', colors:['#1878BE','#C8102E']},
+];
+const CATS = ['Todos','Gabinetes','Racks','Lockers','Muebles de Taller','Cajas de Seguridad'];
+const fmt = n => '$' + n.toLocaleString('es-MX');
+
+/* ============ STATE ============ */
+let cart = {};   // id -> qty
+let activeCat = 'Todos';
+
+/* ============ RENDER PRODUCTS ============ */
+function cardHTML(p){
+  const sw = p.colors.map(c=>`<span class="sw" style="background:${c}"></span>`).join('');
+  return `<article class="card">
+    <div class="card-img"><span class="badge-line">Línea ${p.line}</span>
+      <svg viewBox="0 0 112 132" role="img" aria-label="${p.name}"><use href="#${p.art}"/></svg>
+    </div>
+    <div class="card-body">
+      <span class="card-cat">${p.cat}</span>
+      <h3>${p.name}</h3>
+      <p class="specs">${p.specs}</p>
+      <div class="swatches" aria-label="Colores disponibles">${sw}</div>
+      <div class="card-foot">
+        <div class="price">${fmt(p.price)}<small>MXN · IVA incluido</small></div>
+        <button class="add-btn" data-add="${p.id}" aria-label="Agregar ${p.name} al carrito">
+          <svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 5v14M5 12h14"/></svg>Agregar
+        </button>
+      </div>
+    </div>
+  </article>`;
+}
+function renderCatalog(){
+  const list = activeCat==='Todos' ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeCat);
+  document.getElementById('prodGrid').innerHTML = list.map(cardHTML).join('');
+  document.getElementById('filters').innerHTML = CATS.map(c=>
+    `<button class="chip ${c===activeCat?'on':''}" data-filter="${c}">${c}</button>`).join('');
+}
+function renderFeatured(){
+  document.getElementById('featuredGrid').innerHTML = PRODUCTS.filter(p=>p.featured).map(cardHTML).join('');
+}
+
+/* ============ CART ============ */
+function cartCount(){ return Object.values(cart).reduce((a,b)=>a+b,0); }
+function cartSubtotal(){ return Object.entries(cart).reduce((s,[id,q])=> s + PRODUCTS.find(p=>p.id===id).price*q, 0); }
+function updateCartUI(){
+  const n = cartCount(), sub = cartSubtotal();
+  const badge = document.getElementById('cartBadge');
+  badge.hidden = n===0; badge.textContent = n;
+  document.getElementById('cartTotalNav').textContent = fmt(sub);
+  const box = document.getElementById('drawerItems');
+  const foot = document.getElementById('drawerFoot');
+  if(n===0){
+    box.innerHTML = `<div class="empty-cart">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.3h7.7a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+      <p>Tu carrito está vacío.<br>Explora el catálogo y agrega productos.</p></div>`;
+    foot.style.display='none'; return;
+  }
+  foot.style.display='grid';
+  box.innerHTML = Object.entries(cart).map(([id,q])=>{
+    const p = PRODUCTS.find(x=>x.id===id);
+    return `<div class="ci-row">
+      <div class="ci-thumb"><svg viewBox="0 0 112 132"><use href="#${p.art}"/></svg></div>
+      <div>
+        <h4>${p.name}</h4>
+        <span class="u-price">${fmt(p.price)} c/u</span>
+        <div class="qty">
+          <button data-dec="${id}" aria-label="Quitar uno">−</button><b>${q}</b><button data-inc="${id}" aria-label="Agregar uno">+</button>
+          <button class="rm" data-rm="${id}" aria-label="Eliminar del carrito" title="Eliminar"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button>
+        </div>
+      </div>
+      <span class="line-total">${fmt(p.price*q)}</span>
+    </div>`;
+  }).join('');
+  const ship = sub > 20000 ? 0 : 950;
+  document.getElementById('sumSub').textContent = fmt(sub);
+  document.getElementById('sumShip').textContent = ship===0 ? 'Gratis' : fmt(ship);
+  document.getElementById('sumTotal').textContent = fmt(sub+ship);
+}
+function addToCart(id, btn){
+  cart[id] = (cart[id]||0)+1; updateCartUI();
+  if(btn){ btn.classList.add('added'); const t=btn.innerHTML;
+    btn.innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M5 13l4 4 10-10"/></svg>Listo';
+    setTimeout(()=>{btn.classList.remove('added');btn.innerHTML=t;},900); }
+  showToast('Producto agregado al carrito');
+}
+
+/* ============ NAV / DRAWER / TOAST ============ */
+function go(view, cat){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{
+    if(t.dataset.nav===view) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current');
+  });
+  if(cat){ activeCat = cat; renderCatalog(); }
+  window.scrollTo({top:0});
+}
+const drawer = document.getElementById('drawer'), overlay = document.getElementById('overlay');
+function openCart(){ drawer.classList.add('open'); overlay.classList.add('open'); drawer.setAttribute('aria-hidden','false'); }
+function closeCart(){ drawer.classList.remove('open'); overlay.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); }
+let toastT;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ============ EVENTS (delegated) ============ */
+document.addEventListener('click', e=>{
+  const nav = e.target.closest('[data-nav]');
+  if(nav){ e.preventDefault(); go(nav.dataset.nav, nav.dataset.cat); return; }
+  const add = e.target.closest('[data-add]');
+  if(add){ addToCart(add.dataset.add, add); return; }
+  const f = e.target.closest('[data-filter]');
+  if(f){ activeCat = f.dataset.filter; renderCatalog(); return; }
+  const inc = e.target.closest('[data-inc]');
+  if(inc){ cart[inc.dataset.inc]++; updateCartUI(); return; }
+  const dec = e.target.closest('[data-dec]');
+  if(dec){ const id=dec.dataset.dec; cart[id]--; if(cart[id]<=0) delete cart[id]; updateCartUI(); return; }
+  const rm = e.target.closest('[data-rm]');
+  if(rm){ delete cart[rm.dataset.rm]; updateCartUI(); return; }
+});
+/* ============ THEME TOGGLE ============ */
+const rootEl = document.documentElement;
+function setTheme(t){ rootEl.dataset.theme = t; try{ localStorage.setItem('sg-theme', t); }catch(e){} }
+(function initTheme(){
+  let saved = null; try{ saved = localStorage.getItem('sg-theme'); }catch(e){}
+  setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+})();
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  setTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+document.getElementById('openCart').addEventListener('click', openCart);
+document.getElementById('closeCart').addEventListener('click', closeCart);
+overlay.addEventListener('click', closeCart);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeCart(); });
+
+renderCatalog(); renderFeatured(); updateCartUI();
+</script>
